@@ -200,6 +200,7 @@ class IDARemoteDisassembler(IDADisassembler):
             This will cause signals to no longer propagate.
             (Linux only)
         :param analyze: Determines whether autoanalysis should be conducted on the input file at IDA startup.
+        :param connection_retries: Number of retries when trying to connect to Ida by sockets on Linux or pipes on Windows.
         """
         super().__init__(input_path, processor=processor)
         self._ida_path = ida_path or os.environ.get("IDA_INSTALL_DIR", os.environ.get("IDA_DIR"))
