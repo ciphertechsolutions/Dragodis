@@ -184,7 +184,7 @@ class IDARemoteDisassembler(IDADisassembler):
         "sync_request_timeout": 60
     }
 
-    def __init__(self, input_path, is_64_bit=None, ida_path=None, timeout=60, processor=None, detach=False, analyze=True, **unused):
+    def __init__(self, input_path, is_64_bit=None, ida_path=None, timeout=60, processor=None, detach=False, analyze=True, connection_retries=10, **unused):
         """
         Initializes IDA disassembler.
 
@@ -249,6 +249,7 @@ class IDARemoteDisassembler(IDADisassembler):
         self._bridge = None
         self._root = None
         self._BADADDR = 0xFFFFFFFFFFFFFFFF if is_64_bit else 0xFFFFFFFF
+        self._connection_retries = connection_retries
 
         self._idaapi = None
         self._idc = None
@@ -437,11 +438,11 @@ class IDARemoteDisassembler(IDADisassembler):
     
         logger.debug(f"Initializing IDA Bridge connection...")
         if socket_path:
-            self._bridge = self.unix_connect(socket_path)
+            self._bridge = self.unix_connect(socket_path, self._connection_retries)
             # Remember socket path so we can close it later.
             self._socket_path = socket_path
         elif pipe_name:
-            self._bridge = self.win_connect(pipe_name)
+            self._bridge = self.win_connect(pipe_name, self._connection_retries)
         else:
             raise RuntimeError("Unexpected error. Failed to setup socket or pipe.")
 
